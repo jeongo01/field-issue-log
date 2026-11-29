@@ -14,18 +14,20 @@
 			getRecommendPoint();
 			
 			$('#recommendBtn').click(function() {
-				let recommendBtn = $('#recommendBtn').hasClass('btn-active');		
 						
 				$.ajax({
 					url : "../recommendPoint/doRecommendPoint",
 					method : "get",
 					data : {
 						"relTypeCode" : "article",
-						"relId" : ${article.id },
-						"recommendBtn" : recommendBtn
+						"relId" : ${article.id }
 					},
-					dataType : "text",
+					dataType : "json",
 					success : function(data){
+						if (data.success == false) {
+							alert(data.msg);
+							return;
+						}
 						location.reload();
 					},
 					error : function(xhr, status, error){
@@ -133,7 +135,7 @@
 							<a class="btn btn-outline btn-success btn-sm" href="doResolve?id=${article.id }" onclick="if(confirm('해결 처리하시겠습니까 ?') == false) return false;">해결 처리</a>
 						</c:if>
 						<c:if test="${article.status == '해결'}">
-							<a class="btn btn-outline btn-sm" href="doReopen?id=${article.id }" onclick="if(confirm('이슈 사항을 수정 하시겠습니까 ?') == false) return false">다시 열기</a>
+							<a class="btn btn-outline btn-sm" href="doReopen?id=${article.id }" onclick="if(confirm('이슈 사항을 다시 여시겠습니까. ?') == false) return false">다시 열기</a>
 						</c:if>
 					</c:if>
 					

@@ -11,7 +11,7 @@ import com.koreaIT.demo.vo.RecommendPoint;
 public interface RecommendPointDao {
 		
 	@Insert("""
-			INSERT INTO recommendPoint
+			INSERT IGNORE INTO recommendPoint
 				SET memberId = #{memberId}
 					, relTypeCode = #{relTypeCode}
 					, relId = #{relId}

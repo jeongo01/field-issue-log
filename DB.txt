@@ -53,6 +53,9 @@ CREATE TABLE recommendPoint(
 	`point` INT UNSIGNED NOT NULL DEFAULT 0
 );
 
+-- 같은 회원이 같은 대상에 좋아요를 두 번 남기지 못하게 막음
+ALTER TABLE recommendPoint ADD UNIQUE KEY uk_recommendPoint_member_rel (memberId, relTypeCode, relId);
+
 CREATE TABLE reply(
 	id INT UNSIGNED NOT NULL PRIMARY KEY AUTO_INCREMENT,
 	regDate DATETIME NOT NULL,
@@ -166,4 +169,30 @@ insert into article
 )
 select now(), now(), FLOOR(RAND() * 2) + 1, FLOOR(RAND() * 2) + 1, concat("제목_", FLOOR(RAND() * 10000)), CONCAT("내용_", FLOOR(RAND() * 10000))
 from article;
+*/
+
+
+
+-- =========================================
+-- 기존 DB에 적용: 좋아요 중복 방지 UNIQUE 키
+-- 위의 CREATE부터 새로 실행한 DB에는 이미 적용돼 있으므로 필요 없음
+-- 이미 쓰던 DB에서만 아래 순서대로 실행
+/*
+-- 1. 중복 확인
+SELECT memberId, relTypeCode, relId, COUNT(*)
+	FROM recommendPoint
+	GROUP BY memberId, relTypeCode, relId
+	HAVING COUNT(*) > 1;
+
+-- 2. 중복 정리 (같은 회원·대상 중 id가 가장 작은 행만 남김)
+DELETE R1
+	FROM recommendPoint AS R1
+	INNER JOIN recommendPoint AS R2
+	ON R1.memberId = R2.memberId
+	AND R1.relTypeCode = R2.relTypeCode
+	AND R1.relId = R2.relId
+	AND R1.id > R2.id;
+
+-- 3. UNIQUE 키 추가
+ALTER TABLE recommendPoint ADD UNIQUE KEY uk_recommendPoint_member_rel (memberId, relTypeCode, relId);
 */
