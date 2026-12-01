@@ -12,6 +12,10 @@ import com.koreaIT.demo.vo.Article;
 
 @Service
 public class ArticleService {
+
+	// 글쓰기·수정에서 사용자가 고를 수 있는 상태. '해결'은 doResolve로만 바꾼다.
+	public static final List<String> EDITABLE_STATUSES = List.of("진행 중", "협의 중", "보류");
+
 	private ArticleDao articleDao;
 	private ReplyDao replyDao;
 	private RecommendPointDao recommendPointDao;
