@@ -22,8 +22,8 @@ public class ArticleService {
 		this.recommendPointDao = recommendPointDao;
 	}
 
-	public void writeArticle(int memberId, String title, String body, int boardId, String equipment, String workStage, String causeType, String status, Integer resolverId) {
-		articleDao.writeArticle(memberId, title, body, boardId, equipment, workStage, causeType, status, resolverId);
+	public void writeArticle(int memberId, String title, String body, int boardId, String equipment, String workStage, String causeType, String status) {
+		articleDao.writeArticle(memberId, title, body, boardId, equipment, workStage, causeType, status);
 	}
 
 	public Article getArticleById(int id) {

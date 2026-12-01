@@ -53,7 +53,7 @@ public class UsrArticleController {
 
 	@RequestMapping("/usr/article/doWrite")
 	@ResponseBody
-	public String doWrite(String title, String body, int boardId, String equipment, String workStage, String causeType, String status, Integer resolverId) {
+	public String doWrite(String title, String body, int boardId, String equipment, String workStage, String causeType, String status) {
 		
 		if(Util.empty(title)) {
 			return Util.jsHistoryBack("제목을 입력해 주세요.");
@@ -63,7 +63,7 @@ public class UsrArticleController {
 			return Util.jsHistoryBack("내용을 입력해 주세요.");
 		}
 		
-		articleService.writeArticle(rq.getLoginedMemberId(), title, body, boardId, equipment, workStage, causeType, status, resolverId);
+		articleService.writeArticle(rq.getLoginedMemberId(), title, body, boardId, equipment, workStage, causeType, status);
 		
 		int id = articleService.getLastInsertId();
 		

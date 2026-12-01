@@ -25,9 +25,8 @@ public interface ArticleDao {
 					, workStage = #{workStage}
 					, causeType = #{causeType}
 					, `status` = #{status}
-					, resolverId = #{resolverId}
 			""")
-	public void writeArticle(int memberId, String title, String body, int boardId, String equipment, String workStage, String causeType, String status, Integer resolverId);
+	public void writeArticle(int memberId, String title, String body, int boardId, String equipment, String workStage, String causeType, String status);
 
 	@Select("""
 			SELECT *
