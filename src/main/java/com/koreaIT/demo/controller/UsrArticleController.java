@@ -157,7 +157,7 @@ public class UsrArticleController {
 				articleService.increaseHitCnt(id);
 				oldCookie.setValue(oldCookie.getValue() + "_[" + id + "]");
 				oldCookie.setPath("/");
-				oldCookie.setMaxAge(10);
+				oldCookie.setMaxAge(60 * 60 * 24);
 				resp.addCookie(oldCookie);
 			}
 			
@@ -165,7 +165,7 @@ public class UsrArticleController {
 			articleService.increaseHitCnt(id);
 			Cookie newCookie = new Cookie("hitCnt", "[" + id + "]");
 			newCookie.setPath("/");
-			newCookie.setMaxAge(20);
+			newCookie.setMaxAge(60 * 60 * 24);
 			resp.addCookie(newCookie);
 		}
 		
