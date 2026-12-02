@@ -219,8 +219,12 @@ public class UsrArticleController {
 		if(article.getMemberId() != rq.getLoginedMemberId()) {
 			return Util.jsHistoryBack("해당 게시물에 대한 권한이 없습니다.");
 		}
+		
+		// 해결된 글의 상태는 doResolve·doReopen으로만 변경한다. (넘어온 status는 무시)
+		if("해결".equals(article.getStatus())) {
+			status = null;
+		}
 
-		// 해결된 글의 수정 폼은 status를 보내지 않으므로, 넘어온 경우에만 검사한다.
 		if(status != null && !ArticleService.EDITABLE_STATUSES.contains(status)) {
 			return Util.jsHistoryBack("올바르지 않은 상태 값입니다.");
 		}
