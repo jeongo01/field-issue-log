@@ -64,7 +64,11 @@ public class UsrArticleController {
 		}
 
 		if(status == null || !ArticleService.EDITABLE_STATUSES.contains(status)) {
-			return Util.jsHistoryBack("올바르지 않은 상태 값입니다.");
+		    return Util.jsHistoryBack("올바르지 않은 상태 값입니다.");
+		}
+
+		if(boardService.getBoardById(boardId) == null) {
+		    return Util.jsHistoryBack("존재하지 않는 게시판입니다.");
 		}
 
 		articleService.writeArticle(rq.getLoginedMemberId(), title, body, boardId, equipment, workStage, causeType, status);
