@@ -33,8 +33,8 @@ public class UsrReplyController {
 	@ResponseBody
 	public ResultData<Reply> doWriteAjax(String relTypeCode, int relId, String body) {
 
-		if(Util.empty(body)) {
-			return ResultData.from("F-1", "내용을 입력해주세요.");
+		if(Util.empty(body) || body.trim().length() < 2) {
+			return ResultData.from("F-1", "내용을 2글자 이상 입력해주세요.");
 		}
 		
 		if(!"article".equals(relTypeCode)) {
@@ -44,7 +44,7 @@ public class UsrReplyController {
 		if(articleService.getArticleById(relId) == null) {
 			return ResultData.from("F-3", Util.f("%d번 게시글은 존재하지 않습니다.", relId));
 		}
-
+		
 		int id = replyService.writeReply(rq.getLoginedMemberId(), relTypeCode, relId, body);
 
 		return ResultData.from("S-1", "댓글을 작성하셨습니다.", replyService.forPrintReply(id));
@@ -68,14 +68,14 @@ public class UsrReplyController {
 	@ResponseBody
 	public ResultData<Reply> doModifyAjax(@PathVariable int id, String body) {
 		
-		if(Util.empty(body)) {
-			return ResultData.from("F-1", "내용을 입력해주세요.");
+		if(Util.empty(body) || body.trim().length() < 2) {
+			return ResultData.from("F-1", "내용을 2글자 이상 입력해주세요.");
 		}
 		
 		Reply reply = replyService.getReplyById(id);
 		
 		if(reply == null) {
-			return ResultData.from("F-2", "게시글에 댓글이 존재하지 않습니다.");
+			return ResultData.from("F-2", Util.f("%d번 댓글은 존재하지 않습니다.", id));
 		}
 		
 		if(rq.getLoginedMemberId() != reply.getMemberId()) {
