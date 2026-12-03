@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.koreaIT.demo.service.ArticleService;
 import com.koreaIT.demo.service.ReplyService;
 import com.koreaIT.demo.util.Util;
 import com.koreaIT.demo.vo.Reply;
@@ -18,10 +19,12 @@ import com.koreaIT.demo.vo.Rq;
 public class UsrReplyController {
 
 	private ReplyService replyService;
+	private ArticleService articleService;
 	private Rq rq;
 	
-	public UsrReplyController(ReplyService replyService, Rq rq) {
+	public UsrReplyController(ReplyService replyService, ArticleService articleService, Rq rq) {
 		this.replyService = replyService;
+		this.articleService = articleService;
 		this.rq = rq;
 	}
 	
@@ -32,6 +35,14 @@ public class UsrReplyController {
 
 		if(Util.empty(body)) {
 			return ResultData.from("F-1", "내용을 입력해주세요.");
+		}
+		
+		if(!"article".equals(relTypeCode)) {
+			return ResultData.from("F-2", "올바르지 않은 요청입니다.");
+		}
+		
+		if(articleService.getArticleById(relId) == null) {
+			return ResultData.from("F-3", Util.f("%d번 게시글은 존재하지 않습니다.", relId));
 		}
 
 		int id = replyService.writeReply(rq.getLoginedMemberId(), relTypeCode, relId, body);
@@ -83,7 +94,7 @@ public class UsrReplyController {
 		Reply reply = replyService.getReplyById(id);
 		
 		if(reply == null) {
-			return ResultData.from("F-1", "존재하지 않는 게시물 입니다.");
+			return ResultData.from("F-1", Util.f("%d번 댓글은 존재하지 않습니다.", id));
 		}
 		
 		if(rq.getLoginedMemberId() != reply.getMemberId()) {
