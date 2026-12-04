@@ -17,7 +17,7 @@
 						
 				$.ajax({
 					url : "../recommendPoint/doRecommendPoint",
-					method : "get",
+					method : "post",
 					data : {
 						"relTypeCode" : "article",
 						"relId" : ${article.id }
@@ -132,17 +132,26 @@
 				<div class="flex gap-2">
 					<c:if test="${rq.loginedMemberId != 0 }">
 						<c:if test="${article.status != '해결'}">
-							<a class="btn btn-outline btn-success btn-sm" href="doResolve?id=${article.id }" onclick="if(confirm('해결 처리하시겠습니까 ?') == false) return false;">해결 처리</a>
+							<form class="inline" method="post" action="doResolve" onsubmit="return confirm('해결 처리 하시겠습니까?');">
+								<input type="hidden" name="id" value="${article.id }"/>
+								<button class="btn btn-outline btn-success btn-sm">해결 처리</button>
+							</form>
 						</c:if>
 						<c:if test="${article.status == '해결'}">
-							<a class="btn btn-outline btn-sm" href="doReopen?id=${article.id }" onclick="if(confirm('이슈 사항을 다시 여시겠습니까. ?') == false) return false">다시 열기</a>
+							<form class="inline" method="post" action="doReopen" onsubmit="return confirm('이슈 사항을 다시 여시겠습니까?');">
+								<input type="hidden" name="id" value="${article.id}"/>
+								<button class="btn btn-outline btn-sm">다시 열기</button>
+							</form>
 						</c:if>
 					</c:if>
 					
 					<c:if test="${rq.loginedMemberId == article.memberId}">
 						<div class="flex gap-2">
 							<a class="btn btn-outline btn-sm" href="modify?id=${article.id }">게시글 수정</a>
-							<a class="btn btn-outline btn-sm" href="doDelete?id=${article.id }" onclick="if(confirm('삭제 하시겠습니까?') == false) return false;" >삭제</a>
+							<form class="inline" method="post" action="doDelete" onsubmit="return confirm('삭제 하시겠습니까?');">
+								<input type="hidden" name="id" value="${article.id }" />
+								<button class="btn btn-outline btn-sm">삭제</button>
+							</form>
 						</div>
 					</c:if>				
 				</div>

@@ -1,6 +1,7 @@
 package com.koreaIT.demo.controller;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
@@ -115,7 +116,7 @@ public class UsrMemberController {
 		return Util.jsReplace(Util.f("%s님 환영합니다.",member.getNickname()), "/");
 	}
 	
-	@RequestMapping("/usr/member/doLogout")
+	@PostMapping("/usr/member/doLogout")
 	@ResponseBody
 	public String doLogout() {
 		

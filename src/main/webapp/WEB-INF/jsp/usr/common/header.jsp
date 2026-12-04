@@ -50,7 +50,11 @@
 				<li class="hover:underline"><a class="h-full px-3 flex items-center" href="/usr/member/login">로그인</a></li>
 			</c:if>
 			<c:if test="${rq.loginedMemberId != 0}">
-				<li class="hover:underline"><a class="h-full px-3 flex items-center" href="/usr/member/doLogout">로그아웃</a></li>	
+				<li class="hover:underline">					
+					<form class="h-full" method="post" action="/usr/member/doLogout">
+						<button class="h-full px-3 flex items-center">로그아웃</button>
+					</form>
+				</li>
 			</c:if>
 		</ul>	
 	</div>

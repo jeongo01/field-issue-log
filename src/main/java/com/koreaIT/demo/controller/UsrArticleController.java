@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -234,7 +235,7 @@ public class UsrArticleController {
 		return Util.jsReplace(Util.f("%d번 게시물을 수정했습니다.", id), Util.f("detail?id=%d", id));
 	}
 	
-	@RequestMapping("/usr/article/doDelete")
+	@PostMapping("/usr/article/doDelete")
 	@ResponseBody
 	public String doDelete(int id) {
 		
@@ -258,7 +259,7 @@ public class UsrArticleController {
 		return Util.jsReplace(Util.f("%d번 게시물을 삭제했습니다.", id), Util.f("list?boardId=%d", article.getBoardId()));
 	}
 	
-	@RequestMapping("/usr/article/doResolve")
+	@PostMapping("/usr/article/doResolve")
 	@ResponseBody
 	public String doResolve(int id) {
 		
@@ -277,7 +278,7 @@ public class UsrArticleController {
 		return Util.jsReplace("", Util.f("detail?id=%d", id));
 	}
 	
-	@RequestMapping("/usr/article/doReopen")
+	@PostMapping("/usr/article/doReopen")
 	@ResponseBody
 	public String doReopen(int id) {
 		Article article = articleService.getArticleById(id);

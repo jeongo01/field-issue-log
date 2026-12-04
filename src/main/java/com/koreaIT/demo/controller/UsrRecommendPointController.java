@@ -1,6 +1,7 @@
 package com.koreaIT.demo.controller;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
@@ -35,7 +36,7 @@ public class UsrRecommendPointController {
 		return ResultData.from("S-1", "좋아요 조회", recommendPoint);
 	}
 	
-	@RequestMapping("/usr/recommendPoint/doRecommendPoint")
+	@PostMapping("/usr/recommendPoint/doRecommendPoint")
 	@ResponseBody
 	public ResultData<String> doRecommendPoint(String relTypeCode, int relId) {
 
