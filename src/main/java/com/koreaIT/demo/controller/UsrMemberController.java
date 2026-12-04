@@ -49,7 +49,7 @@ public class UsrMemberController {
 		
 	}
 	
-	@RequestMapping("/usr/member/doJoin")
+	@PostMapping("/usr/member/doJoin")
 	@ResponseBody
 	public String doJoin(String loginId, String loginPw, String name, String nickname, String cellphoneNum, String email) {
 		
@@ -89,7 +89,7 @@ public class UsrMemberController {
 		return Util.jsReplace(Util.f("%s님의 가입이 완료되었습니다.", name), "/");
 	}
 	
-	@RequestMapping("/usr/member/doLogin")
+	@PostMapping("/usr/member/doLogin")
 	@ResponseBody
 	public String doLogin(String loginId, String loginPw) {
 		

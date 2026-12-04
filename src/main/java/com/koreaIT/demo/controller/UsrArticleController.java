@@ -52,7 +52,7 @@ public class UsrArticleController {
 		return "usr/article/write";
 	}
 
-	@RequestMapping("/usr/article/doWrite")
+	@PostMapping("/usr/article/doWrite")
 	@ResponseBody
 	public String doWrite(String title, String body, int boardId, String equipment, String workStage, String causeType, String status) {
 		
@@ -207,7 +207,7 @@ public class UsrArticleController {
 		return "/usr/article/modify";
 	}
 	
-	@RequestMapping("/usr/article/doModify")
+	@PostMapping("/usr/article/doModify")
 	@ResponseBody
 	public String doModify(int id, String title, String body, String equipment, String workStage, String causeType, String status) {
 		

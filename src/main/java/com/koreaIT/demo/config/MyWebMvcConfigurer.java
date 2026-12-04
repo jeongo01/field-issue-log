@@ -8,16 +8,19 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import com.koreaIT.demo.interceptor.BeforeActionInterceptor;
 import com.koreaIT.demo.interceptor.NeedLoginInterceptor;
 import com.koreaIT.demo.interceptor.NeedLogoutInterceptor;
+import com.koreaIT.demo.interceptor.SameOriginInterceptor;
 
 @Configuration
 public class MyWebMvcConfigurer implements WebMvcConfigurer{
 
 	private BeforeActionInterceptor beforeActionInterceptor;
+	private SameOriginInterceptor sameOriginInterceptor;
 	private NeedLoginInterceptor needLoginInterceptor;
 	private NeedLogoutInterceptor needLogoutInterceptor;
-	
-	public MyWebMvcConfigurer(BeforeActionInterceptor beforeActionInterceptor, NeedLoginInterceptor needLoginInterceptor, NeedLogoutInterceptor needLogoutInterceptor) {
+
+	public MyWebMvcConfigurer(BeforeActionInterceptor beforeActionInterceptor, SameOriginInterceptor sameOriginInterceptor, NeedLoginInterceptor needLoginInterceptor, NeedLogoutInterceptor needLogoutInterceptor) {
 		this.beforeActionInterceptor = beforeActionInterceptor;
+		this.sameOriginInterceptor = sameOriginInterceptor;
 		this.needLoginInterceptor = needLoginInterceptor;
 		this.needLogoutInterceptor = needLogoutInterceptor;
 	}
@@ -31,7 +34,11 @@ public class MyWebMvcConfigurer implements WebMvcConfigurer{
 		ir.addPathPatterns("/**");
 		ir.addPathPatterns("/favicon.ico");
 		ir.excludePathPatterns("/resource/**");
-		
+
+		// 로그인 검사보다 먼저 실행해, 다른 사이트에서 온 상태 변경 요청은 바로 403으로 거부한다.
+		ir = registry.addInterceptor(sameOriginInterceptor);
+		ir.addPathPatterns("/usr/**");
+
 		ir = registry.addInterceptor(needLoginInterceptor);
 		ir.addPathPatterns("/usr/article/write");
 		ir.addPathPatterns("/usr/article/doWrite");
