@@ -67,6 +67,7 @@ public class Rq {
 	}
 	
 	public void login(Member member) {
+		req.changeSessionId();
 		session.setAttribute("loginedMemberId", member.getId());
 		session.setAttribute("loginedMemberNickname", member.getNickname());
 	}
