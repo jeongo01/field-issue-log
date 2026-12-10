@@ -39,17 +39,19 @@ public class MyWebMvcConfigurer implements WebMvcConfigurer{
 		ir = registry.addInterceptor(sameOriginInterceptor);
 		ir.addPathPatterns("/usr/**");
 
+		// default-deny: /usr/** 는 기본으로 로그인 필요, 아래 공개 URL만 제외한다.
 		ir = registry.addInterceptor(needLoginInterceptor);
-		ir.addPathPatterns("/usr/article/write");
-		ir.addPathPatterns("/usr/article/doWrite");
-		ir.addPathPatterns("/usr/article/modify");
-		ir.addPathPatterns("/usr/article/doModify");
-		ir.addPathPatterns("/usr/article/doDelete");
-		ir.addPathPatterns("/usr/member/doLogout");
-		ir.addPathPatterns("/usr/recommendPoint/doRecommendPoint");
-		ir.addPathPatterns("/usr/article/doResolve");
-		ir.addPathPatterns("/usr/article/doReopen");
-		ir.addPathPatterns("/usr/replies/**");
+		ir.addPathPatterns("/usr/**");
+		ir.excludePathPatterns("/usr/home/main");
+		ir.excludePathPatterns("/usr/home/popUp");
+		ir.excludePathPatterns("/usr/article/list");
+		ir.excludePathPatterns("/usr/article/detail");
+		ir.excludePathPatterns("/usr/recommendPoint/getRecommendPoint");
+		ir.excludePathPatterns("/usr/member/login");
+		ir.excludePathPatterns("/usr/member/join");
+		ir.excludePathPatterns("/usr/member/loginIdDupChk");
+		ir.excludePathPatterns("/usr/member/doJoin");
+		ir.excludePathPatterns("/usr/member/doLogin");
 
 		ir = registry.addInterceptor(needLogoutInterceptor);
 		ir.addPathPatterns("/usr/member/doJoin");
