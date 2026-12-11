@@ -80,12 +80,16 @@ public class UsrArticleController {
 	}
 	
 	@RequestMapping("/usr/article/list")
-	public String showList(Model model, int boardId,
+	public String showList(Model model, Integer boardId,
 			@RequestParam(defaultValue = "1") int page,
 			@RequestParam(defaultValue = "title") String searchKeywordType,
 			@RequestParam(defaultValue = "") String searchKeyword,
 			@RequestParam(defaultValue = "") String searchStatus,
 			@RequestParam(defaultValue = "") String searchCauseType) {
+		
+		if (boardId == null) {
+			return "redirect:/usr/home/main";
+		}
 		
 		if(page <= 0) {
 			return rq.jsReturnOnView("페이지 번호가 올바르지 않습니다.");
