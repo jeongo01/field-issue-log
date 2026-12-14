@@ -20,6 +20,7 @@ ALTER TABLE article ADD COLUMN causeType VARCHAR(20) NOT NULL DEFAULT '원인 �
 ALTER TABLE article ADD COLUMN `status` VARCHAR(20) NOT NULL DEFAULT '진행 중' COMMENT '진행 중 / 협의 중 / 해결 / 보류' AFTER causeType;
 ALTER TABLE article ADD COLUMN resolverId INT UNSIGNED COMMENT '해결한 사람' AFTER `status`;
 
+
 CREATE TABLE `member`(
 	id INT UNSIGNED NOT NULL PRIMARY KEY AUTO_INCREMENT,
 	regDate DATETIME NOT NULL,
@@ -35,26 +36,27 @@ CREATE TABLE `member`(
 	delDate DATETIME COMMENT '탈퇴 날짜'
 );
 
+ALTER TABLE `member` ADD COLUMN `position` INT UNSIGNED NOT NULL DEFAULT 10
+COMMENT '등급 = (사원=10, 주임=15, 대리=20, 과장=30, 차장=40, 부장=50, 팀장=60), 클수록 높다.' AFTER authLevel;
+
+
 CREATE TABLE board(
 	id INT UNSIGNED NOT NULL PRIMARY KEY AUTO_INCREMENT,
 	regDate DATETIME NOT NULL,
 	updateDate DATETIME NOT NULL,
-	`code` VARCHAR(20) NOT NULL COMMENT '사이트 식별용 영문 코드(siteA, siteB, suggestion)',
-	`name` VARCHAR(20) NOT NULL COMMENT '게시판 이름'
+	`CODE` VARCHAR(20) NOT NULL COMMENT '사이트 식별용 영문 코드(siteA, siteB, suggestion)',
+	`NAME` VARCHAR(20) NOT NULL COMMENT '게시판 이름'
 );
 
-ALTER TABLE board ADD COLUMN region VARCHAR(10) NOT NULL DEFAULT '국내' COMMENT '국내/해외/기타' AFTER `name`;
+ALTER TABLE board ADD COLUMN region VARCHAR(10) NOT NULL DEFAULT '국내' COMMENT '국내/해외/기타' AFTER `NAME`;
 
 CREATE TABLE recommendPoint(
 	id INT UNSIGNED NOT NULL PRIMARY KEY AUTO_INCREMENT,
 	memberId INT UNSIGNED NOT NULL,
 	relTypeCode VARCHAR(20) NOT NULL COMMENT '관련 데이터 타입 코드',
 	relId INT UNSIGNED NOT NULL COMMENT '관련 데이터 번호',
-	`point` INT UNSIGNED NOT NULL DEFAULT 0
+	`POINT` INT UNSIGNED NOT NULL DEFAULT 0
 );
-
--- 같은 회원이 같은 대상에 좋아요를 두 번 남기지 못하게 막음
-ALTER TABLE recommendPoint ADD UNIQUE KEY uk_recommendPoint_member_rel (memberId, relTypeCode, relId);
 
 CREATE TABLE reply(
 	id INT UNSIGNED NOT NULL PRIMARY KEY AUTO_INCREMENT,
@@ -67,27 +69,22 @@ CREATE TABLE reply(
 );
 
 
-
--- =========================================
--- 테스트 데이터
-
-
 -- 게시판 = 현장
-INSERT INTO board SET regDate = NOW(), updateDate = NOW(), `code` = 'siteA-1', `name` = 'A사 청주 1공장', region = '국내';
-INSERT INTO board SET regDate = NOW(), updateDate = NOW(), `code` = 'siteA-2', `name` = 'A사 청주 2공장', region = '국내';
-INSERT INTO board SET regDate = NOW(), updateDate = NOW(), `code` = 'siteB-1', `name` = 'B사 중국 1공장', region = '해외';
-INSERT INTO board SET regDate = NOW(), updateDate = NOW(), `code` = 'siteB-2', `name` = 'B사 중국 2공장', region = '해외';
-INSERT INTO board SET regDate = NOW(), updateDate = NOW(), `code` = 'suggestion', `name` = '건의 사항', region = '기타';
+INSERT INTO board SET regDate = NOW(), updateDate = NOW(), `CODE` = 'siteA-1', `NAME` = 'A사 청주 1공장', region = '국내';
+INSERT INTO board SET regDate = NOW(), updateDate = NOW(), `CODE` = 'siteA-2', `NAME` = 'A사 청주 2공장', region = '국내';
+INSERT INTO board SET regDate = NOW(), updateDate = NOW(), `CODE` = 'siteB-1', `NAME` = 'B사 중국 1공장', region = '해외';
+INSERT INTO board SET regDate = NOW(), updateDate = NOW(), `CODE` = 'siteB-2', `NAME` = 'B사 중국 2공장', region = '해외';
+INSERT INTO board SET regDate = NOW(), updateDate = NOW(), `CODE` = 'suggestion', `NAME` = '건의 사항', region = '기타';
 
 
--- 회원 (비밀번호는 BCrypt 해시로 저장, 세 계정 모두 비밀번호: test1)
+-- 회원 (비밀번호는 BCrypt 해시로 저장, 여섯 계정 모두 비밀번호: test1)
 INSERT INTO `member`
 SET regDate = NOW(),
 updateDate = NOW(),
 loginId = 'admin',
 loginPw = '$2a$10$vKEI5xxigi/F7i9nmQpvg.2hxtg1etgQY7ieXHAKoPdcnF4vMAJru',
 authLevel = 0,
-`name` = '관리자',
+`NAME` = '관리자',
 nickname = '관리자',
 cellphoneNum = '010-0000-0000',
 email = 'admin@admin.com';
@@ -97,7 +94,7 @@ SET regDate = NOW(),
 updateDate = NOW(),
 loginId = 'test1',
 loginPw = '$2a$10$vKEI5xxigi/F7i9nmQpvg.2hxtg1etgQY7ieXHAKoPdcnF4vMAJru',
-`name` = '테스트1',
+`NAME` = '테스트1',
 nickname = '테스트1',
 cellphoneNum = '010-1111-1111',
 email = 'test1@test.com';
@@ -107,43 +104,80 @@ SET regDate = NOW(),
 updateDate = NOW(),
 loginId = 'test2',
 loginPw = '$2a$10$vKEI5xxigi/F7i9nmQpvg.2hxtg1etgQY7ieXHAKoPdcnF4vMAJru',
-`name` = '테스트2',
+`NAME` = '테스트2',
 nickname = '테스트2',
 cellphoneNum = '010-2222-2222',
 email = 'test2@test.com';
 
+INSERT INTO `member`
+SET regDate = NOW(),
+updateDate = NOW(),
+loginId = 'test3',
+loginPw = '$2a$10$vKEI5xxigi/F7i9nmQpvg.2hxtg1etgQY7ieXHAKoPdcnF4vMAJru',
+`NAME` = '테스트3',
+nickname = '테스트3',
+cellphoneNum = '010-3333-3333',
+email = 'test3@test.com';
+
+INSERT INTO `member`
+SET regDate = NOW(),
+updateDate = NOW(),
+loginId = 'test4',
+loginPw = '$2a$10$vKEI5xxigi/F7i9nmQpvg.2hxtg1etgQY7ieXHAKoPdcnF4vMAJru',
+`NAME` = '테스트4',
+nickname = '테스트4',
+cellphoneNum = '010-4444-4444',
+email = 'test4@test.com';
+
+INSERT INTO `member`
+SET regDate = NOW(),
+updateDate = NOW(),
+loginId = 'test5',
+loginPw = '$2a$10$vKEI5xxigi/F7i9nmQpvg.2hxtg1etgQY7ieXHAKoPdcnF4vMAJru',
+`NAME` = '테스트5',
+nickname = '테스트5',
+cellphoneNum = '010-5555-5555',
+email = 'test5@test.com';
+
+UPDATE `member` SET `position` = 60 WHERE loginId = 'admin'; 
+UPDATE `member` SET `position` = 50 WHERE loginId = 'test1';
+UPDATE `member` SET `position` = 40 WHERE loginId = 'test2';
+UPDATE `member` SET `position` = 30 WHERE loginId = 'test3';
+UPDATE `member` SET `position` = 20 WHERE loginId = 'test4';
+UPDATE `member` SET `position` = 15 WHERE loginId = 'test5';
+
 
 -- 이슈 (workStage는 화면의 작업 단계 목록에 맞춰 채우기)
 INSERT INTO article SET regDate = NOW(), updateDate = NOW(), memberId = 2, boardId = 1,
-title = '와인더 장력 센서 오알람 반복', equipment = '와인더 2호기', workStage = '', causeType = '전장', `status` = '진행 중',
+title = '와인더 장력 센서 오알람 반복', equipment = '와인더 2호기', workStage = '', causeType = '전장', `STATUS` = '진행 중',
 `body` = '실제 장력은 정상 범위인데 센서 알람이 하루 10회 이상 발생해 설비가 멈춤. 센서 배선과 설정값 확인 필요.';
 
 INSERT INTO article SET regDate = NOW(), updateDate = NOW(), memberId = 3, boardId = 1,
-title = '투입 컨베이어 정렬 틀어짐', equipment = '투입 컨베이어', workStage = '', causeType = '기구', `status` = '해결', resolverId = 2,
+title = '투입 컨베이어 정렬 틀어짐', equipment = '투입 컨베이어', workStage = '', causeType = '기구', `STATUS` = '해결', resolverId = 2,
 `body` = '설비 이동 후 컨베이어 좌우 높이 차이 발생. 레벨 재조정 후 정상 동작 확인.';
 
 INSERT INTO article SET regDate = NOW(), updateDate = NOW(), memberId = 2, boardId = 2,
-title = '검사기 카메라 인식률 저하', equipment = '비전 검사기', workStage = '', causeType = '세팅', `status` = '협의 중',
+title = '검사기 카메라 인식률 저하', equipment = '비전 검사기', workStage = '', causeType = '세팅', `STATUS` = '협의 중',
 `body` = '조명 위치 변경 후 인식률이 떨어짐. 조명 각도 기준을 고객사와 협의 중.';
 
 INSERT INTO article SET regDate = NOW(), updateDate = NOW(), memberId = 3, boardId = 3,
-title = '실린더 인터락 누락으로 간섭 발생', equipment = '이송 유닛', workStage = '', causeType = '제어', `status` = '해결', resolverId = 3,
+title = '실린더 인터락 누락으로 간섭 발생', equipment = '이송 유닛', workStage = '', causeType = '제어', `STATUS` = '해결', resolverId = 3,
 `body` = '수동 모드에서 두 실린더가 동시에 전진해 간섭. 제어 측에 인터락 추가 요청 후 해결.';
 
 INSERT INTO article SET regDate = NOW(), updateDate = NOW(), memberId = 2, boardId = 3,
-title = '전 공정 제품 폭 편차로 품질 미달', equipment = '-', workStage = '', causeType = '전 공정', `status` = '보류',
+title = '전 공정 제품 폭 편차로 품질 미달', equipment = '-', workStage = '', causeType = '전 공정', `STATUS` = '보류',
 `body` = '입고 제품의 폭 편차가 커서 우리 공정에서 기준을 맞추기 어려움. 전 공정 데이터 확인 전까지 보류.';
 
 INSERT INTO article SET regDate = NOW(), updateDate = NOW(), memberId = 3, boardId = 4,
-title = '설비 재설치 후 원점 위치 이탈', equipment = '적재 로봇', workStage = '', causeType = '원인 불명', `status` = '진행 중',
+title = '설비 재설치 후 원점 위치 이탈', equipment = '적재 로봇', workStage = '', causeType = '원인 불명', `STATUS` = '진행 중',
 `body` = '재설치 후 원점 복귀 위치가 매번 조금씩 달라짐. 원인 확인 중.';
 
 
 -- 추천
-INSERT INTO recommendPoint SET memberId = 2, relTypeCode = 'article', relId = 1, `point` = 1;
-INSERT INTO recommendPoint SET memberId = 2, relTypeCode = 'article', relId = 3, `point` = 1;
-INSERT INTO recommendPoint SET memberId = 3, relTypeCode = 'article', relId = 2, `point` = 1;
-INSERT INTO recommendPoint SET memberId = 3, relTypeCode = 'article', relId = 1, `point` = 1;
+INSERT INTO recommendPoint SET memberId = 2, relTypeCode = 'article', relId = 1, `POINT` = 1;
+INSERT INTO recommendPoint SET memberId = 2, relTypeCode = 'article', relId = 3, `POINT` = 1;
+INSERT INTO recommendPoint SET memberId = 3, relTypeCode = 'article', relId = 2, `POINT` = 1;
+INSERT INTO recommendPoint SET memberId = 3, relTypeCode = 'article', relId = 1, `POINT` = 1;
 
 
 -- 댓글
@@ -155,7 +189,6 @@ INSERT INTO reply SET regDate = NOW(), updateDate = NOW(), memberId = 2, relType
 `body` = '레벨 재조정 기준값 공유 부탁드립니다.';
 INSERT INTO reply SET regDate = NOW(), updateDate = NOW(), memberId = 3, relTypeCode = 'article', relId = 3,
 `body` = '조명 각도 30도 기준으로 테스트해 보겠습니다.';
-
 
 
 -- =========================================
@@ -172,20 +205,11 @@ from article;
 */
 
 
-
--- =========================================
--- 기존 DB에 적용: 좋아요 중복 방지 UNIQUE 키
--- 위의 CREATE부터 새로 실행한 DB에는 이미 적용돼 있으므로 필요 없음
--- 이미 쓰던 DB에서만 아래 순서대로 실행
-/*
-
--- 1. 중복 확인
 SELECT memberId, relTypeCode, relId, COUNT(*)
 	FROM recommendPoint
 	GROUP BY memberId, relTypeCode, relId
 	HAVING COUNT(*) > 1;
 
--- 2. 중복 정리 (같은 회원·대상 중 id가 가장 작은 행만 남김)
 DELETE R1
 	FROM recommendPoint AS R1
 	INNER JOIN recommendPoint AS R2
@@ -194,6 +218,4 @@ DELETE R1
 	AND R1.relId = R2.relId
 	AND R1.id > R2.id;
 
--- 3. UNIQUE 키 추가
 ALTER TABLE recommendPoint ADD UNIQUE KEY uk_recommendPoint_member_rel (memberId, relTypeCode, relId);
-*/
