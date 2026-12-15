@@ -20,6 +20,9 @@ ALTER TABLE article ADD COLUMN causeType VARCHAR(20) NOT NULL DEFAULT '원인 �
 ALTER TABLE article ADD COLUMN `status` VARCHAR(20) NOT NULL DEFAULT '진행 중' COMMENT '진행 중 / 협의 중 / 해결 / 보류' AFTER causeType;
 ALTER TABLE article ADD COLUMN resolverId INT UNSIGNED COMMENT '해결한 사람' AFTER `status`;
 
+ALTER TABLE article ADD COLUMN urgent TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '긴급여부(0 = 일반, 1 = 긴급)' AFTER `status`;
+ALTER TABLE article ADD COLUMN urgentmemberId INT UNSIGNED COMMENT '긴급 설정한 사람' AFTER urgent;
+ALTER TABLE article ADD COLUMN urgentDate DATETIME COMMENT '긴급 설정한 날짜' AFTER urgentmemberId;
 
 CREATE TABLE `member`(
 	id INT UNSIGNED NOT NULL PRIMARY KEY AUTO_INCREMENT,

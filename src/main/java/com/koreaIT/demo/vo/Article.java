@@ -26,4 +26,8 @@ public class Article {
 	private String status;
 	private Integer resolverId;
 	private String resolverName;
+	
+	private int urgent;
+	private Integer urgentmemberId;
+	private String urgentDate;
 }
