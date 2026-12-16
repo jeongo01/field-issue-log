@@ -190,4 +190,28 @@ public interface ArticleDao {
 				WHERE id = #{id}
 			""")
 	public void reopenArticle(int id);
+
+	// 긴급 설정. 해결된 글이면 재발로 보고 reopenArticle처럼 '진행 중' + 해결자 비움. (한 문장이라 상태 변경까지 함께 반영된다)
+	// resolverId는 status보다 먼저 둔다. SET은 왼쪽부터 적용되므로, status를 먼저 바꾸면 resolverId의 IF 조건이 바뀐 값을 보고 해결자를 지우지 못한다.
+	@Update("""
+			UPDATE article
+				SET updateDate = NOW()
+					, urgent = 1
+					, urgentmemberId = #{memberId}
+					, urgentDate = NOW()
+					, resolverId = IF(status = '해결', NULL, resolverId)
+					, status = IF(status = '해결', '진행 중', status)
+				WHERE id = #{id}
+			""")
+	public void setUrgent(int id, int memberId);
+
+	@Update("""
+			UPDATE article
+				SET updateDate = NOW()
+					, urgent = 0
+					, urgentmemberId = NULL
+					, urgentDate = NULL
+				WHERE id = #{id}
+			""")
+	public void unsetUrgent(int id);
 }

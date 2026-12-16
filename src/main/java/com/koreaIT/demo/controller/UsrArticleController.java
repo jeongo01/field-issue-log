@@ -17,6 +17,7 @@ import com.koreaIT.demo.util.Util;
 import com.koreaIT.demo.vo.Article;
 import com.koreaIT.demo.vo.Board;
 import com.koreaIT.demo.vo.Reply;
+import com.koreaIT.demo.vo.ResultData;
 import com.koreaIT.demo.vo.Rq;
 
 import jakarta.servlet.http.Cookie;
@@ -298,6 +299,12 @@ public class UsrArticleController {
 		articleService.reopenArticle(id);
 		
 		return Util.jsReplace("", Util.f("detail?id=%d", id));  // msg 내용이 있으니 이중 문구가 나와서. 빈 문자열로 변경
-		
+
+	}
+
+	@PostMapping("/usr/article/doToggleUrgent")
+	@ResponseBody
+	public ResultData<Integer> doToggleUrgent(int id) {
+		return articleService.toggleUrgent(id, rq.getLoginedMemberId());
 	}
 }
