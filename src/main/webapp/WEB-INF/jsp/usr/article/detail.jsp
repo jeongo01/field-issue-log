@@ -35,8 +35,44 @@
 					}
 				})
 			})
+
+			$('#urgentBtn').click(function() {
+
+				let urgentBtn = $(this);
+				urgentBtn.prop('disabled', true);
+
+				$.ajax({
+					url : "doToggleUrgent",
+					method : "post",
+					data : {
+						"id" : ${article.id }
+					},
+					dataType : "json",
+					success : function(data){
+						if (data.success == false) {
+							alert(data.msg);
+							return;
+						}
+
+						// 해결된 글에 긴급을 걸면 서버에서 '진행 중'으로 바뀌므로 화면 전체를 다시 불러온다.
+						if (${article.status == '해결'}) {
+							location.reload();
+							return;
+						}
+
+						$('#urgentBtn').text(data.data == 1 ? "긴급 해제" : "긴급 설정");
+					},
+					error : function(xhr, status, error){
+						console.error("ERROR : " + status + " - " + error);
+						alert("요청 처리 중 문제가 발생했습니다. 로그인 상태를 확인해 주세요.");
+					},
+					complete : function() {
+						urgentBtn.prop('disabled', false);
+					}
+				})
+			})
 		})
-		
+
 		const getRecommendPoint = function(){
 			$.ajax({
 				url : "../recommendPoint/getRecommendPoint",
@@ -131,6 +167,7 @@
 				</div>
 				<div class="flex gap-2">
 					<c:if test="${rq.loginedMemberId != 0 }">
+						<button id="urgentBtn" class="btn btn-error btn-sm">${article.urgent == 1 ? '긴급 해제' : '긴급 설정' }</button>
 						<c:if test="${article.status != '해결'}">
 							<form class="inline" method="post" action="doResolve" onsubmit="return confirm('해결 처리 하시겠습니까?');">
 								<input type="hidden" name="id" value="${article.id }"/>
