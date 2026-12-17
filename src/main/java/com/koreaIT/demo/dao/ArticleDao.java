@@ -178,6 +178,9 @@ public interface ArticleDao {
 				SET updateDate = NOW()
 					, status = '해결'
 					, resolverId = #{resolverId}
+					, urgent = 0
+					, urgentmemberId = NULL
+					, urgentDate = NULL
 				WHERE id = #{id}
 			""")
 	public void resolveArticle(int id, int resolverId);
