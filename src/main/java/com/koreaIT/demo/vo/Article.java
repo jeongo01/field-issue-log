@@ -30,4 +30,8 @@ public class Article {
 	private int urgent;
 	private Integer urgentmemberId;
 	private String urgentDate;
+	private String urgentMemberName;
+
+	private String boardName;
+	private int elapsedDays;
 }

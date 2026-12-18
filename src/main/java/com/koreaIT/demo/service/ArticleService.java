@@ -106,4 +106,12 @@ public class ArticleService {
 		return ResultData.from("S-2", "긴급으로 설정되었습니다.", 1);
 	}
 
+	public List<Article> getUrgentArticles() {
+		return articleDao.getUrgentArticles();
+	}
+
+	public List<Article> getUnresolvedArticles() {
+		return articleDao.getUnresolvedArticles();
+	}
+
 }

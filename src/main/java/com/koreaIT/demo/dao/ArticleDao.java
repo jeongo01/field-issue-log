@@ -217,4 +217,32 @@ public interface ArticleDao {
 				WHERE id = #{id}
 			""")
 	public void unsetUrgent(int id);
+
+	// 메인 대시보드: 해결되지 않은 긴급 글, 긴급 설정 최신순
+	@Select("""
+			SELECT A.*
+					, UM.nickname AS urgentMemberName
+				FROM article AS A
+				LEFT JOIN `member` AS UM
+				ON A.urgentmemberId = UM.id
+				WHERE A.urgent = 1
+				AND A.`status` != '해결'
+				ORDER BY A.urgentDate DESC
+				LIMIT 10
+			""")
+	public List<Article> getUrgentArticles();
+
+	// 메인 대시보드: 미해결 글, 오래된 순 (경과일 = 오늘 - 작성일)
+	@Select("""
+			SELECT A.*
+					, B.name AS boardName
+					, DATEDIFF(NOW(), A.regDate) AS elapsedDays
+				FROM article AS A
+				LEFT JOIN board AS B
+				ON A.boardId = B.id
+				WHERE A.`status` != '해결'
+				ORDER BY A.regDate ASC
+				LIMIT 10
+			""")
+	public List<Article> getUnresolvedArticles();
 }
