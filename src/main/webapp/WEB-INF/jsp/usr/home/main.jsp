@@ -21,60 +21,65 @@
 				<span class="close-btn btn btn-wide btn-outline btn-text-color">CLOSE</span>
 			</div>
 
-			<div class="mt-8">
-				<h2 class="text-xl font-bold">긴급</h2>
-				<table class="table mt-2">
-					<thead>
-						<tr>
-							<th>제목</th>
-							<th>설정자</th>
-							<th>설정 시간</th>
-						</tr>
-					</thead>
-					<tbody>
-						<c:forEach var="article" items="${urgentArticles }">
-							<tr class="hover">
-								<td class="hover:underline"><a href="/usr/article/detail?id=${article.id }">${fn:escapeXml(article.title) }</a></td>
-								<td>${empty article.urgentMemberName ? '-' : fn:escapeXml(article.urgentMemberName) }</td>
-								<td>${article.urgentDate.substring(2, 16) }</td>
-							</tr>
-						</c:forEach>
-						<c:if test="${empty urgentArticles }">
+			<%-- 넓은 화면은 좌(긴급)·우(미해결), 좁은 화면은 세로로 쌓임 --%>
+			<div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
+				<%-- min-w-0: 그리드 칸이 긴 제목에 밀려 넓어지지 않게 --%>
+				<div class="min-w-0">
+					<h2 class="text-xl font-bold">긴급</h2>
+					<table class="table mt-2">
+						<thead>
 							<tr>
-								<td colspan="3" class="text-center">해당 글이 없습니다.</td>
+								<th>제목</th>
+								<th class="whitespace-nowrap">설정자</th>
+								<th class="whitespace-nowrap">설정 시간</th>
 							</tr>
-						</c:if>
-					</tbody>
-				</table>
-			</div>
+						</thead>
+						<tbody>
+							<c:forEach var="article" items="${urgentArticles }">
+								<tr class="hover">
+									<%-- max-w-0 + w-full: 제목 칸이 남은 폭을 차지하고, 넘치면 말줄임 --%>
+									<td class="max-w-0 w-full"><a class="block truncate hover:underline" href="/usr/article/detail?id=${article.id }" title="${fn:escapeXml(article.title) }">${fn:escapeXml(article.title) }</a></td>
+									<td class="whitespace-nowrap">${empty article.urgentMemberName ? '-' : fn:escapeXml(article.urgentMemberName) }</td>
+									<td class="whitespace-nowrap">${article.urgentDate.substring(2, 16) }</td>
+								</tr>
+							</c:forEach>
+							<c:if test="${empty urgentArticles }">
+								<tr>
+									<td colspan="3" class="text-center">해당 글이 없습니다.</td>
+								</tr>
+							</c:if>
+						</tbody>
+					</table>
+				</div>
 
-			<div class="mt-8">
-				<h2 class="text-xl font-bold">미해결</h2>
-				<table class="table mt-2">
-					<thead>
-						<tr>
-							<th>제목</th>
-							<th>경과일</th>
-							<th>상태</th>
-							<th>현장</th>
-						</tr>
-					</thead>
-					<tbody>
-						<c:forEach var="article" items="${unresolvedArticles }">
-							<tr class="hover">
-								<td class="hover:underline"><a href="/usr/article/detail?id=${article.id }">${fn:escapeXml(article.title) }</a></td>
-								<td>D+${article.elapsedDays }</td>
-								<td>${fn:escapeXml(article.status) }</td>
-								<td>${empty article.boardName ? '-' : fn:escapeXml(article.boardName) }</td>
-							</tr>
-						</c:forEach>
-						<c:if test="${empty unresolvedArticles }">
+				<div class="min-w-0">
+					<h2 class="text-xl font-bold">미해결</h2>
+					<table class="table mt-2">
+						<thead>
 							<tr>
-								<td colspan="4" class="text-center">해당 글이 없습니다.</td>
+								<th>제목</th>
+								<th class="whitespace-nowrap">경과일</th>
+								<th class="whitespace-nowrap">상태</th>
+								<th class="whitespace-nowrap">현장</th>
 							</tr>
-						</c:if>
-					</tbody>
-				</table>
+						</thead>
+						<tbody>
+							<c:forEach var="article" items="${unresolvedArticles }">
+								<tr class="hover">
+									<td class="max-w-0 w-full"><a class="block truncate hover:underline" href="/usr/article/detail?id=${article.id }" title="${fn:escapeXml(article.title) }">${fn:escapeXml(article.title) }</a></td>
+									<td class="whitespace-nowrap">D+${article.elapsedDays }</td>
+									<td class="whitespace-nowrap">${fn:escapeXml(article.status) }</td>
+									<td class="whitespace-nowrap">${empty article.boardName ? '-' : fn:escapeXml(article.boardName) }</td>
+								</tr>
+							</c:forEach>
+							<c:if test="${empty unresolvedArticles }">
+								<tr>
+									<td colspan="4" class="text-center">해당 글이 없습니다.</td>
+								</tr>
+							</c:if>
+						</tbody>
+					</table>
+				</div>
 			</div>
 
 		</div>
