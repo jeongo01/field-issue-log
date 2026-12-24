@@ -34,4 +34,7 @@ public class Article {
 
 	private String boardName;
 	private int elapsedDays;
+	
+	private Integer workerId;
+	private String resolveMemo;
 }
