@@ -266,20 +266,15 @@ public class UsrArticleController {
 	
 	@PostMapping("/usr/article/doResolve")
 	@ResponseBody
-	public String doResolve(int id) {
-		
-		Article article = articleService.getArticleById(id);
-		
-		if(article == null) {
-			return Util.jsHistoryBack(Util.f("%d번 게시물은 존재하지 않습니다.", id));
+	public String doResolve(int id, int workerId, String resolveMemo) {
+
+		// 검사는 서비스에서 한다. 해결자는 요청 값이 아니라 로그인 회원으로 고정.
+		ResultData<Void> resolveRd = articleService.resolveArticle(id, rq.getLoginedMemberId(), workerId, resolveMemo);
+
+		if(resolveRd.isFail()) {
+			return Util.jsHistoryBack(resolveRd.getMsg());
 		}
-		
-		if("해결".equals(article.getStatus())) {
-			return Util.jsHistoryBack("이미 해결된 이슈입니다.");
-		}
-		
-		articleService.resolveArticle(id, rq.getLoginedMemberId());
-		
+
 		return Util.jsReplace("", Util.f("detail?id=%d", id));
 	}
 	

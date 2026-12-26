@@ -178,12 +178,14 @@ public interface ArticleDao {
 				SET updateDate = NOW()
 					, status = '해결'
 					, resolverId = #{resolverId}
+					, workerId = #{workerId}
+					, resolveMemo = #{resolveMemo}
 					, urgent = 0
 					, urgentmemberId = NULL
 					, urgentDate = NULL
 				WHERE id = #{id}
 			""")
-	public void resolveArticle(int id, int resolverId);
+	public void resolveArticle(int id, int resolverId, int workerId, String resolveMemo);
 	
 	@Update("""
 			UPDATE article
