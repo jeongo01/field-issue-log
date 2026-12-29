@@ -118,12 +118,15 @@ public interface ArticleDao {
 			SELECT A.*
 					, M.nickname AS writerName
 					, RM.nickname AS resolverName
+					, WM.nickname AS workerName
 					, IFNULL(SUM(R.point), 0) AS `point`
 				FROM article AS A
 				INNER JOIN `member` AS M
 				ON A.memberId = M.id
 				LEFT JOIN `member` AS RM
 				ON A.resolverId = RM.id
+				LEFT JOIN `member` AS WM
+				ON A.workerId = WM.id
 				LEFT JOIN recommendPoint AS R
 				ON R.relTypeCode = 'article'
 				AND A.id = R.relId

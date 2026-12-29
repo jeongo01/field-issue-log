@@ -36,5 +36,6 @@ public class Article {
 	private int elapsedDays;
 	
 	private Integer workerId;
+	private String workerName;
 	private String resolveMemo;
 }

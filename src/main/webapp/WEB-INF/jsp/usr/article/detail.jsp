@@ -150,7 +150,23 @@
 					<textarea hidden>${fn:escapeXml(article.body)}</textarea>
 				</div>
 			</div>
-				
+
+			<%-- 해결 기록: 해결된 글이면 "해결 기록", 다시 열린 글에 기록이 남아 있으면 "이전 해결 기록" --%>
+			<c:if test="${article.workerId != null or not empty article.resolveMemo }">
+				<div class="mt-3 p-4 border border-gray-600 rounded-lg text-sm">
+					<div class="font-bold">${article.status == '해결' ? '해결 기록' : '이전 해결 기록' }</div>
+					<div class="mt-2 flex gap-3">
+						<span class="opacity-60 shrink-0">작업자</span>
+						<span>${empty article.workerName ? '-' : fn:escapeXml(article.workerName) }</span>
+					</div>
+					<div class="mt-1 flex gap-3">
+						<span class="opacity-60 shrink-0">메모</span>
+						<%-- whitespace-pre-wrap으로 줄바꿈 유지. 태그 사이에 공백이 들어가지 않게 한 줄로 쓴다. --%>
+						<div class="whitespace-pre-wrap break-all">${empty article.resolveMemo ? '-' : fn:escapeXml(article.resolveMemo) }</div>
+					</div>
+				</div>
+			</c:if>
+
 			<div class="mt-3 flex justify-between items-center">
 				<div class="flex items-center gap-6 text-sm">
 					<span>조회수 ${article.hitCnt }</span>
@@ -169,10 +185,8 @@
 					<c:if test="${rq.loginedMemberId != 0 }">
 						<button id="urgentBtn" class="btn btn-error btn-sm">${article.urgent == 1 ? '긴급 해제' : '긴급 설정' }</button>
 						<c:if test="${article.status != '해결'}">
-							<form class="inline" method="post" action="doResolve" onsubmit="return confirm('해결 처리 하시겠습니까?');">
-								<input type="hidden" name="id" value="${article.id }"/>
-								<button class="btn btn-outline btn-success btn-sm">해결 처리</button>
-							</form>
+							<%-- 바로 처리하지 않고 모달을 연다. 열 때마다 폼을 처음 값(이전 기록)으로 되돌린다. --%>
+							<button type="button" class="btn btn-outline btn-success btn-sm" onclick="resolveModal_open();">해결 처리</button>
 						</c:if>
 						<c:if test="${article.status == '해결'}">
 							<form class="inline" method="post" action="doReopen" onsubmit="return confirm('이슈 사항을 다시 여시겠습니까?');">
@@ -193,10 +207,63 @@
 					</c:if>				
 				</div>
 			</div>
-			
+
+			<c:if test="${rq.loginedMemberId != 0 and article.status != '해결' }">
+				<dialog id="resolveModal" class="modal">
+					<div class="modal-box">
+						<h3 class="text-lg font-bold">해결 처리</h3>
+						<form id="resolveForm" class="mt-4" method="post" action="/usr/article/doResolve" onsubmit="return resolveForm_onSubmit(this);">
+							<input type="hidden" name="id" value="${article.id }"/>
+
+							<label class="form-control w-full">
+								<div class="label"><span class="label-text">작업자</span></div>
+								<select class="select select-bordered w-full" name="workerId" required>
+									<option value="" disabled ${article.workerId == null ? 'selected' : '' }>작업자를 선택해주세요</option>
+									<c:forEach var="member" items="${members }">
+										<option value="${member.id }" ${member.id == article.workerId ? 'selected' : '' }>${fn:escapeXml(member.nickname) }</option>
+									</c:forEach>
+								</select>
+							</label>
+
+							<label class="form-control w-full mt-3">
+								<div class="label"><span class="label-text">해결 메모</span></div>
+								<%-- 태그 사이에 공백·줄바꿈이 들어가면 그대로 값이 되므로 한 줄로 쓴다. --%>
+								<textarea class="textarea textarea-bordered w-full h-32" name="resolveMemo" required placeholder="조치 내용을 입력해주세요.">${fn:escapeXml(article.resolveMemo) }</textarea>
+							</label>
+
+							<div class="modal-action">
+								<button type="button" class="btn btn-sm" onclick="document.getElementById('resolveModal').close();">취소</button>
+								<button type="submit" class="btn btn-success btn-sm">저장</button>
+							</div>
+						</form>
+					</div>
+					<%-- 바깥 영역 클릭 시 닫기 --%>
+					<form method="dialog" class="modal-backdrop"><button>close</button></form>
+				</dialog>
+
+				<script>
+					const resolveModal_open = function() {
+						document.getElementById('resolveForm').reset();
+						document.getElementById('resolveModal').showModal();
+					}
+
+					// required는 공백만 입력한 경우를 막지 못하므로 한 번 더 검사한다. (서버에서도 검사함)
+					const resolveForm_onSubmit = function(form) {
+						if (form.resolveMemo.value.trim().length == 0) {
+							alert('해결 메모를 입력해주세요.');
+							form.resolveMemo.focus();
+							return false;
+						}
+
+						$(form).find('button[type="submit"]').prop('disabled', true);
+						return true;
+					}
+				</script>
+			</c:if>
+
 		</div>
 	</section>
-	
+
 	<script>
 		const replyForm_onSubmit = function(form) {
 			form.body.value = form.body.value.trim();

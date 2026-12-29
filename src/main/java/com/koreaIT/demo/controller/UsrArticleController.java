@@ -12,6 +12,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import com.koreaIT.demo.service.ArticleService;
 import com.koreaIT.demo.service.BoardService;
+import com.koreaIT.demo.service.MemberService;
 import com.koreaIT.demo.service.ReplyService;
 import com.koreaIT.demo.util.Util;
 import com.koreaIT.demo.vo.Article;
@@ -30,12 +31,14 @@ public class UsrArticleController {
 	private ArticleService articleService;
 	private BoardService boardService;
 	private ReplyService replyService;
+	private MemberService memberService;
 	private Rq rq;
-	
-	public UsrArticleController(ArticleService articleService, BoardService boardService, ReplyService replyService, Rq rq) {
+
+	public UsrArticleController(ArticleService articleService, BoardService boardService, ReplyService replyService, MemberService memberService, Rq rq) {
 		this.articleService = articleService;
 		this.boardService = boardService;
 		this.replyService = replyService;
+		this.memberService = memberService;
 		this.rq = rq;
 	}
 	
@@ -190,6 +193,8 @@ public class UsrArticleController {
 		
 		model.addAttribute("article", article);
 		model.addAttribute("replies", replies);
+		// 해결 모달의 작업자 선택 목록 (탈퇴 회원 제외)
+		model.addAttribute("members", memberService.getActiveMembers());
 		
 		return "usr/article/detail";
 	}
