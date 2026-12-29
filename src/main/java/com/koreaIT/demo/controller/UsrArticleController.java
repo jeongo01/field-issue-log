@@ -12,6 +12,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import com.koreaIT.demo.service.ArticleService;
 import com.koreaIT.demo.service.BoardService;
+import com.koreaIT.demo.service.MemberService;
 import com.koreaIT.demo.service.ReplyService;
 import com.koreaIT.demo.util.Util;
 import com.koreaIT.demo.vo.Article;
@@ -30,12 +31,14 @@ public class UsrArticleController {
 	private ArticleService articleService;
 	private BoardService boardService;
 	private ReplyService replyService;
+	private MemberService memberService;
 	private Rq rq;
-	
-	public UsrArticleController(ArticleService articleService, BoardService boardService, ReplyService replyService, Rq rq) {
+
+	public UsrArticleController(ArticleService articleService, BoardService boardService, ReplyService replyService, MemberService memberService, Rq rq) {
 		this.articleService = articleService;
 		this.boardService = boardService;
 		this.replyService = replyService;
+		this.memberService = memberService;
 		this.rq = rq;
 	}
 	
@@ -190,6 +193,8 @@ public class UsrArticleController {
 		
 		model.addAttribute("article", article);
 		model.addAttribute("replies", replies);
+		// 해결 모달의 작업자 선택 목록 (탈퇴 회원 제외)
+		model.addAttribute("members", memberService.getActiveMembers());
 		
 		return "usr/article/detail";
 	}
@@ -266,20 +271,15 @@ public class UsrArticleController {
 	
 	@PostMapping("/usr/article/doResolve")
 	@ResponseBody
-	public String doResolve(int id) {
-		
-		Article article = articleService.getArticleById(id);
-		
-		if(article == null) {
-			return Util.jsHistoryBack(Util.f("%d번 게시물은 존재하지 않습니다.", id));
+	public String doResolve(int id, int workerId, String resolveMemo) {
+
+		// 검사는 서비스에서 한다. 해결자는 요청 값이 아니라 로그인 회원으로 고정.
+		ResultData<Void> resolveRd = articleService.resolveArticle(id, rq.getLoginedMemberId(), workerId, resolveMemo);
+
+		if(resolveRd.isFail()) {
+			return Util.jsHistoryBack(resolveRd.getMsg());
 		}
-		
-		if("해결".equals(article.getStatus())) {
-			return Util.jsHistoryBack("이미 해결된 이슈입니다.");
-		}
-		
-		articleService.resolveArticle(id, rq.getLoginedMemberId());
-		
+
 		return Util.jsReplace("", Util.f("detail?id=%d", id));
 	}
 	

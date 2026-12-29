@@ -74,8 +74,30 @@ public class ArticleService {
 		articleDao.increaseHitCnt(id);
 	}
 
-	public void resolveArticle(int id, int resolverId) {
-		articleDao.resolveArticle(id, resolverId);
+	// resolverId는 컨트롤러가 세션의 로그인 회원 id로 넘긴다. workerId·resolveMemo는 요청 값이므로 여기서 검사한다.
+	public ResultData<Void> resolveArticle(int id, int resolverId, int workerId, String resolveMemo) {
+		Article article = articleDao.getArticleById(id);
+
+		if(article == null) {
+			return ResultData.from("F-1", Util.f("%d번 게시물은 존재하지 않습니다.", id));
+		}
+
+		if("해결".equals(article.getStatus())) {
+			return ResultData.from("F-2", "이미 해결된 이슈입니다.");
+		}
+
+		if(Util.empty(resolveMemo)) {
+			return ResultData.from("F-3", "해결 메모를 입력해주세요.");
+		}
+
+		Member worker = memberDao.getMemberById(workerId);
+
+		if(worker == null || worker.getDelStatus() == 1) {
+			return ResultData.from("F-4", "존재하지 않거나 탈퇴한 작업자입니다.");
+		}
+
+		articleDao.resolveArticle(id, resolverId, workerId, resolveMemo);
+		return ResultData.from("S-1", "해결 처리되었습니다.");
 	}
 
 	public void reopenArticle(int id) {

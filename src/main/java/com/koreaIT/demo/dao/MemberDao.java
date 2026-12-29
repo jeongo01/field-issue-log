@@ -1,5 +1,7 @@
 package com.koreaIT.demo.dao;
 
+import java.util.List;
+
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
@@ -36,5 +38,14 @@ public interface MemberDao {
 				WHERE loginId = #{loginId}
 			""")
 	public Member getMemberByLoginId(String loginId);
-	
+
+	// 해결 모달의 작업자 선택용. 화면에 비밀번호 등이 넘어가지 않게 필요한 칸만 가져온다.
+	@Select("""
+			SELECT id, nickname
+				FROM `member`
+				WHERE delStatus = 0
+				ORDER BY nickname ASC
+			""")
+	public List<Member> getActiveMembers();
+
 }
